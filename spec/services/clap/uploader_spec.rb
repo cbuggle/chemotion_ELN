@@ -76,11 +76,30 @@ RSpec.describe Clap::Uploader do
     )
   end
 
-  it 'raises a request error for a failed upstream response' do
+  it 'raises a request error containing the upstream response message' do
+    failed_response = instance_double(
+      HTTParty::Response,
+      body: { message: 'Reaction validation failed' }.to_json,
+      code: 400,
+      success?: false,
+    )
+    allow(http_client).to receive(:post).and_return(failed_response)
+
+    expect { upload }.to raise_error(Clap::Uploader::RequestError, 'Reaction validation failed')
+  end
+
+  it 'uses a plain-text upstream response as the request error message' do
     failed_response = instance_double(HTTParty::Response, body: 'Unauthorized', code: 401, success?: false)
     allow(http_client).to receive(:post).and_return(failed_response)
 
-    expect { upload }.to raise_error(Clap::Uploader::RequestError, /HTTP 401/)
+    expect { upload }.to raise_error(Clap::Uploader::RequestError, 'Unauthorized')
+  end
+
+  it 'uses the HTTP status when the upstream response has no message' do
+    failed_response = instance_double(HTTParty::Response, body: '', code: 500, success?: false)
+    allow(http_client).to receive(:post).and_return(failed_response)
+
+    expect { upload }.to raise_error(Clap::Uploader::RequestError, 'CLAP receiver responded with HTTP 500')
   end
 
   it 'logs details of a failed upstream response' do

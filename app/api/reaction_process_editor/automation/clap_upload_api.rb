@@ -12,7 +12,7 @@ module ReactionProcessEditor
 
             response = Clap::Uploader.new(reaction_process).call
             status :created
-            { uploaded: true, upstream_status: response.code }
+            { uploaded: true, upstream_status: response.code, response: response }
           rescue Clap::Uploader::ConfigurationError => e
             error!({ message: e.message }, 503)
           rescue Clap::Uploader::RequestError => e

@@ -34,7 +34,7 @@ module Clap
         response = upload(file)
         unless response.success?
           log_failed_response(response)
-          raise RequestError, response.code
+          raise RequestError.new(response.code, message: response_error_message(response))
         end
 
         response
@@ -76,6 +76,18 @@ module Clap
     def request_log_context
       "endpoint=#{ENDPOINT.inspect}, reaction_process_id=#{reaction_process.id.inspect}, " \
         "filename=#{safe_filename.inspect}, timeout=#{timeout}"
+    end
+
+    def response_error_message(response)
+      body = response.body.to_s
+      return "CLAP receiver responded with HTTP #{response.code}" if body.blank?
+
+      parsed_body = JSON.parse(body)
+      return parsed_body['message'] if parsed_body.is_a?(Hash) && parsed_body['message'].present?
+
+      body
+    rescue JSON::ParserError
+      body
     end
 
     def clap_json

@@ -49,4 +49,14 @@ RSpec.describe ReactionProcessEditor::Automation::ClapUploadAPI do
 
     expect(parsed_json_response).to eq('message' => 'Could not reach the CLAP receiver: Connection refused')
   end
+
+  it 'passes the receiver response message to the client' do
+    allow(uploader).to receive(:call).and_raise(
+      Clap::Uploader::RequestError.new(400, message: 'Reaction validation failed'),
+    )
+
+    post "/api/v1/reaction_process_editor/reaction_processes/#{reaction_process.id}/clap/upload"
+
+    expect(parsed_json_response).to eq('message' => 'Reaction validation failed')
+  end
 end
