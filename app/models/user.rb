@@ -500,7 +500,7 @@ class User < ApplicationRecord
   end
 
   def jti_auth_token
-    JWT.encode({ sub: id, jti: jti }, Rails.application.secrets.secret_key_base)
+    JWT.encode({ sub: id, jti: jti, exp: 1.day.from_now.to_i }, Rails.application.secrets.secret_key_base)
   end
 
   private
