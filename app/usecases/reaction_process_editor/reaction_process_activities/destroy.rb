@@ -5,13 +5,15 @@ module Usecases
     module ReactionProcessActivities
       class Destroy
         def self.execute!(activity:)
-          activities = activity.siblings.to_a
-          activities.delete(activity)
-          activities.each_with_index { |item, idx| item.update(position: idx) }
+          ActiveRecord::Base.transaction do
+            activities = activity.siblings.to_a
+            activities.delete(activity)
+            activities.each_with_index { |item, idx| item.update!(position: idx) }
 
-          activity.destroy
+            activity.destroy!
 
-          activities
+            activities
+          end
         end
       end
     end

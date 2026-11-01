@@ -74,4 +74,54 @@ RSpec.describe Usecases::ReactionProcessEditor::ReactionProcessActivities::Updat
       )
     end
   end
+
+  context 'when activity persistence fails' do
+    let(:activity) { create(:reaction_process_activity, workup: { original: true }) }
+    let(:vessel) { create(:vessel) }
+    let(:activity_params) do
+      {
+        workup: { updated: true },
+        reaction_process_vessel: {
+          vesselable_id: vessel.id,
+          vesselable_type: 'Vessel',
+        },
+      }.deep_stringify_keys
+    end
+    let(:update_activity_ignoring_failure) do
+      proc do
+        update_activity
+      rescue ActiveRecord::RecordInvalid
+        nil
+      end
+    end
+
+    before do
+      allow(activity).to receive(:valid?).and_return(false)
+    end
+
+    it 'raises an error' do
+      expect { update_activity }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it 'retains the persisted workup' do
+      update_activity_ignoring_failure.call
+
+      expect(activity.reload.workup).to eq('original' => true)
+    end
+
+    it 'rolls back the created reaction process vessel' do
+      expect(&update_activity_ignoring_failure).not_to change(
+        ReactionProcessEditor::ReactionProcessVessel,
+        :count,
+      )
+    end
+
+    it 'does not sweep vessels' do
+      allow(Usecases::ReactionProcessEditor::ReactionProcessVessels::SweepUnused).to receive(:execute!)
+
+      update_activity_ignoring_failure.call
+
+      expect(Usecases::ReactionProcessEditor::ReactionProcessVessels::SweepUnused).not_to have_received(:execute!)
+    end
+  end
 end

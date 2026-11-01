@@ -16,7 +16,7 @@ module Usecases
             SaveIntermediate.execute!(activity: activity, workup: activity_params['workup']) if activity.saves_sample?
             AssignFractionForRemove.execute!(activity: activity)
 
-            activity.save
+            activity.save!
 
             ReactionProcessVessels::SweepUnused.execute!(reaction_process_id: activity.reaction_process.id)
             activity

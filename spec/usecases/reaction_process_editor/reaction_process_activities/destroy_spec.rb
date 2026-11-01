@@ -30,4 +30,26 @@ RSpec.describe Usecases::ReactionProcessEditor::ReactionProcessActivities::Destr
       [existing_activities[0], existing_activities[1], existing_activities[3]],
     )
   end
+
+  context 'when destroying the activity fails' do
+    before do
+      allow(deleting_activity).to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed)
+    end
+
+    it 'raises an error' do
+      expect { destroy_activity }.to raise_error(ActiveRecord::RecordNotDestroyed)
+    end
+
+    it 'retains the activity' do
+      destroy_activity
+    rescue ActiveRecord::RecordNotDestroyed
+      expect(ReactionProcessEditor::ReactionProcessActivity.exists?(deleting_activity.id)).to be(true)
+    end
+
+    it 'rolls back sibling positions' do
+      destroy_activity
+    rescue ActiveRecord::RecordNotDestroyed
+      expect(process_step.reload.reaction_process_activities.order(:position).map(&:position)).to eq((0..3).to_a)
+    end
+  end
 end

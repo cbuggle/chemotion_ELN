@@ -30,4 +30,26 @@ RSpec.describe Usecases::ReactionProcessEditor::ReactionProcessSteps::Destroy do
       [existing_steps[0], existing_steps[1], existing_steps[3]],
     )
   end
+
+  context 'when destroying the reaction process step fails' do
+    before do
+      allow(deleting_step).to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed)
+    end
+
+    it 'raises an error' do
+      expect { destroy_action }.to raise_error(ActiveRecord::RecordNotDestroyed)
+    end
+
+    it 'retains the reaction process step' do
+      destroy_action
+    rescue ActiveRecord::RecordNotDestroyed
+      expect(ReactionProcessEditor::ReactionProcessStep.exists?(deleting_step.id)).to be(true)
+    end
+
+    it 'rolls back sibling positions' do
+      destroy_action
+    rescue ActiveRecord::RecordNotDestroyed
+      expect(reaction_process.reload.reaction_process_steps.order(:position).map(&:position)).to eq((0..3).to_a)
+    end
+  end
 end
