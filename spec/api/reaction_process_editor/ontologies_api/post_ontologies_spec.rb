@@ -38,4 +38,30 @@ describe ReactionProcessEditor::OntologiesAPI, '.post /ontologies' do
       expect { api_call }.to change { ontology.reload.label }.to('Posted Ontology')
     end
   end
+
+  context 'with device methods' do
+    let(:ontology_params) do
+      super().merge(
+        device_methods: [
+          {
+            label: 'HPLC method',
+            detectors: ['PDA'],
+            active: true,
+          },
+        ],
+      )
+    end
+
+    it 'accepts and creates the device method' do
+      expect { api_call }.to change(ReactionProcessEditor::OntologyDeviceMethod, :count).by(1)
+    end
+
+    it 'persists the permitted device method attributes' do
+      api_call
+
+      expect(ReactionProcessEditor::OntologyDeviceMethod.last.attributes.slice('label', 'detectors', 'active')).to eq(
+        'label' => 'HPLC method', 'detectors' => ['PDA'], 'active' => true,
+      )
+    end
+  end
 end

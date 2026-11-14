@@ -37,18 +37,22 @@ module Entities
           end
 
           def mobile_phase_option(ontology_string)
-            res = ontology_string.match(REGEX_NAMES_AND_BRACKET_VALUES)
+            # res = ontology_string.match(REGEX_NAMES_AND_BRACKET_VALUES)
 
-            if res[2].present?
-              ontology_id = res[1]
-              solute = res[2].split('% ')
-              label = "#{ontology_label(ontology_id)} (#{solute[0]}% #{ontology_label(solute[1])})"
-            else
-              ontology_id = res[1].tr(' ()', '')
-              label = ontology_label(ontology_id)
-            end
+            # if res[2].present?
+            #   ontology_id = res[1]
+            #   solute = res[2].split('% ')
+            #   label = "#{ontology_label(ontology_id)} (#{solute[0]}% #{ontology_label(solute[1])})"
+            # else
+            #   ontology_id = res[1].tr(' ()', '')
+            #   label = ontology_label(ontology_id)
+            # end
 
-            ontology_option_for(role: 'mobile_phase', active: true, value: ontology_id, label: label)
+            # ontology_option_for(role: 'mobile_phase', active: true, value: ontology_id, label: label)
+
+            # TODO: Temporary fix to allow mobile_phase set to a string by the new editor. Used to be some elaborated 
+            # format with optional brackets. Needs to be clarified urgently with PO. cbuggle, 14.11.2026
+            ontology_option_for(role: 'mobile_phase', active: true, value: ontology_string, label: ontology_string)
           end
 
           def ontology_label(ontology_id)

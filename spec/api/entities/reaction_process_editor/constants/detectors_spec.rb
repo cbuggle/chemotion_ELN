@@ -16,7 +16,7 @@ describe Entities::ReactionProcessEditor::Constants::Detectors do
       expect(described_class.detector_settings('CHMO::UnknownId')).to eq(
         value: 'CHMO::UnknownId',
         label: 'CHMO::UnknownId',
-        analysis_defaults: [{ label: 'none' }],
+        analysis_defaults: [],
       )
     end
   end

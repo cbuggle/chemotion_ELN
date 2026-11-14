@@ -51,7 +51,7 @@ module Entities
         def self.detector_settings(detector_id)
           DETECTOR_SETTINGS[detector_id] ||
             { value: detector_id,
-              label: detector_id, analysis_defaults: [{ label: 'none' }] }
+              label: detector_id, analysis_defaults: [] }
         end
       end
     end
